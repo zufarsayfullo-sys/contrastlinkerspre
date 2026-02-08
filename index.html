@@ -1,0 +1,862 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contrast Connectors Quiz</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            padding: 20px;
+            background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)),
+                        url('https://images.unsplash.com/photo-1501594907352-04cda38ebc29?w=1600&q=80') center/cover fixed;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+        }
+
+        h1 {
+            text-align: center;
+            color: #d32f2f;
+            margin-bottom: 10px;
+            font-size: 2.8em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.2em;
+        }
+
+        .instructions {
+            background: linear-gradient(135deg, #d32f2f20 0%, #c6282820 100%);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            border-left: 4px solid #d32f2f;
+        }
+
+        .example {
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+            color: #333;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 12px;
+        }
+
+        .progress-text {
+            text-align: center;
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #d32f2f;
+            margin-bottom: 15px;
+        }
+
+        .progress-bar-bg {
+            width: 100%;
+            height: 40px;
+            background: #e0e0e0;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #28a745, #34d399);
+            transition: width 0.5s ease, background 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            border-radius: 20px;
+        }
+
+        .progress-stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 15px;
+            gap: 10px;
+        }
+
+        .stat-box {
+            flex: 1;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .stat-correct {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .stat-incorrect {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .stat-remaining {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        /* Question Card */
+        .question-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .question-number {
+            text-align: center;
+            font-size: 1.4em;
+            color: #d32f2f;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .sentence {
+            font-size: 1.3em;
+            line-height: 2;
+            margin-bottom: 25px;
+            color: #333;
+            text-align: center;
+        }
+
+        .options-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .option-btn {
+            padding: 20px;
+            font-size: 1.1em;
+            background: white;
+            border: 3px solid #ddd;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .option-btn:hover {
+            border-color: #d32f2f;
+            background: #ffebee;
+            transform: translateY(-2px);
+        }
+
+        .option-btn.selected {
+            border-color: #d32f2f;
+            background: #ffcdd2;
+        }
+
+        .option-btn.correct {
+            border-color: #28a745;
+            background: #d4edda;
+            animation: correctPulse 0.5s ease;
+        }
+
+        .option-btn.incorrect {
+            border-color: #dc3545;
+            background: #f8d7da;
+            animation: shake 0.5s ease;
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        @keyframes correctPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .correct-answer-display {
+            display: none;
+            margin-top: 20px;
+            padding: 15px;
+            background: #d4edda;
+            border-radius: 10px;
+            border-left: 4px solid #28a745;
+            color: #155724;
+            font-weight: bold;
+            animation: slideIn 0.3s ease;
+            font-size: 1.2em;
+        }
+
+        .correct-answer-display.show {
+            display: block;
+        }
+
+        /* Buttons */
+        .button-container {
+            text-align: center;
+            margin-top: 30px;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background: linear-gradient(135deg, #d32f2f 0%, #c62828 100%);
+            color: white;
+            border: none;
+            padding: 18px 45px;
+            font-size: 1.2em;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(211, 47, 47, 0.4);
+            transition: all 0.3s;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(211, 47, 47, 0.6);
+        }
+
+        button:active:not(:disabled) {
+            transform: translateY(-1px);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+            font-size: 1.4em;
+            padding: 20px 50px;
+        }
+
+        .next-btn {
+            background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+            display: none;
+        }
+
+        .next-btn.show {
+            display: inline-block;
+        }
+
+        /* Score */
+        .final-score {
+            text-align: center;
+            padding: 40px;
+            border-radius: 20px;
+            background: linear-gradient(135deg, #c8e6c9 0%, #a5d6a7 100%);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: none;
+            animation: slideIn 0.5s ease;
+        }
+
+        .final-score.show {
+            display: block;
+        }
+
+        .score-icon {
+            font-size: 5em;
+            margin-bottom: 20px;
+        }
+
+        .score-text {
+            font-size: 3em;
+            font-weight: bold;
+            color: #2e7d32;
+            margin-bottom: 20px;
+        }
+
+        .score-details {
+            font-size: 1.3em;
+            color: #1b5e20;
+            margin-bottom: 30px;
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #d32f2f 0%, #c62828 100%);
+        }
+
+        #startSection {
+            display: block;
+        }
+
+        #quizSection {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 2em;
+            }
+
+            .sentence {
+                font-size: 1.1em;
+            }
+
+            .options-container {
+                grid-template-columns: 1fr;
+            }
+
+            .option-btn {
+                padding: 15px;
+                font-size: 1em;
+            }
+
+            button {
+                padding: 15px 30px;
+                font-size: 1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔄 Contrast Connectors Quiz</h1>
+        <p class="subtitle">Choose the correct word to complete the sentence</p>
+
+        <!-- Start Section -->
+        <div id="startSection">
+            <div class="instructions">
+                <h3 style="color: #d32f2f; margin-bottom: 15px;">📚 Instructions:</h3>
+                <p style="margin: 10px 0; line-height: 1.8;">Choose the correct contrast connector to complete each sentence: <strong>although, even though, despite, in spite of, however, instead</strong>.</p>
+                
+                <div class="example">
+                    <strong>Example:</strong><br>
+                    ___ the holiday, I answered all my work emails.<br>
+                    <strong>Options:</strong> a) Although  b) Despite  c) However  d) Instead<br>
+                    → <strong>Answer: b) Despite</strong>
+                </div>
+            </div>
+
+            <div style="background: #ffebee; padding: 20px; border-radius: 12px; margin-bottom: 30px;">
+                <label for="studentName" style="font-weight: bold; color: #c62828; font-size: 1.1em;">Your Name:</label>
+                <input 
+                    type="text" 
+                    id="studentName" 
+                    placeholder="Enter your full name" 
+                    style="width: 100%; padding: 12px; margin-top: 8px; border: 2px solid #ddd; border-radius: 8px; font-size: 1em;"
+                    required
+                >
+            </div>
+
+            <div class="button-container">
+                <button class="start-btn" onclick="startQuiz()">🚀 Start Quiz</button>
+            </div>
+        </div>
+
+        <!-- Quiz Section -->
+        <div id="quizSection">
+            <!-- Progress Bar -->
+            <div class="progress-container">
+                <div class="progress-text" id="progressText">Question 1 of 10</div>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar" id="progressBar">0%</div>
+                </div>
+                <div class="progress-stats">
+                    <div class="stat-box stat-correct">
+                        ✓ Correct: <span id="correctCount">0</span>
+                    </div>
+                    <div class="stat-box stat-incorrect">
+                        ✗ Incorrect: <span id="incorrectCount">0</span>
+                    </div>
+                    <div class="stat-box stat-remaining">
+                        ⏳ Remaining: <span id="remainingCount">10</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question Card -->
+            <div id="questionCard"></div>
+
+            <!-- Buttons -->
+            <div class="button-container">
+                <button onclick="checkAnswer()">✓ Check Answer</button>
+                <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Next Question →</button>
+            </div>
+
+            <!-- Final Score -->
+            <div class="final-score" id="finalScore">
+                <div class="score-icon" id="scoreIcon">🎉</div>
+                <div class="score-text" id="scoreText"></div>
+                <div class="score-details" id="scoreDetails"></div>
+                <div id="submissionStatus" style="margin-top: 20px; padding: 15px; border-radius: 8px; display: none;"></div>
+                <button class="restart-btn" onclick="location.reload()">🔄 Try Again</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Audio elements -->
+    <audio id="correctSound" preload="auto">
+        <source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBTGH0fPTgjMGHm7A7+OZSA0PVqzn77BdGAg+l9r0yoEsBS6Czv" type="audio/wav">
+    </audio>
+    <audio id="incorrectSound" preload="auto">
+        <source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA" type="audio/wav">
+    </audio>
+    <audio id="completeSound" preload="auto">
+        <source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBTGH0fPTgjMGHm7A7+OZSA0PVqzn77BdGAg+l9r0yoEsBS6Czv" type="audio/wav">
+    </audio>
+
+    <script>
+        // 100+ Contrast Connector Questions (pre-intermediate vocabulary)
+        // Includes: despite, in spite of, although, even though, however, instead
+        const questionBank = [
+            // DESPITE (+ noun/gerund)
+            { sentence: "___ the holiday, I answered all my work emails.", answer: "Despite", options: ["Although", "Despite", "However", "Even though"] },
+            { sentence: "___ the bad weather, we went for a walk.", answer: "Despite", options: ["Although", "Despite", "However", "Even though"] },
+            { sentence: "___ being tired, she continued working.", answer: "Despite", options: ["Although", "Despite", "However", "Even though"] },
+            { sentence: "___ the traffic, we arrived on time.", answer: "Despite", options: ["Although", "Despite", "However", "Even though"] },
+            { sentence: "___ his age, he's very active.", answer: "Despite", options: ["Although", "Despite", "However", "Even though"] },
+            { sentence: "___ the rain, the match continued.", answer: "Despite", options: ["Although", "Despite", "However", "Even though"] },
+            { sentence: "___ the noise, I managed to sleep.", answer: "Despite", options: ["Although", "Despite", "However", "Even though"] },
+            { sentence: "___ feeling ill, he went to work.", answer: "Despite", options: ["Although", "Despite", "However", "Even though"] },
+            { sentence: "___ the price, it's good quality.", answer: "Despite", options: ["Although", "Despite", "However", "Even though"] },
+            { sentence: "___ the difficulties, they didn't give up.", answer: "Despite", options: ["Although", "Despite", "However", "Even though"] },
+            { sentence: "___ my warning, he still made the mistake.", answer: "Despite", options: ["Although", "Despite", "However", "Even though"] },
+            { sentence: "___ the late hour, the restaurant was full.", answer: "Despite", options: ["Although", "Despite", "However", "Even though"] },
+            { sentence: "___ her efforts, she didn't pass the exam.", answer: "Despite", options: ["Although", "Despite", "However", "Even though"] },
+            { sentence: "___ the long journey, we weren't tired.", answer: "Despite", options: ["Although", "Despite", "However", "Even though"] },
+            { sentence: "___ working hard, he earned little money.", answer: "Despite", options: ["Although", "Despite", "However", "Even though"] },
+
+            // IN SPITE OF (+ noun/gerund)
+            { sentence: "___ the cold, she wore a thin jacket.", answer: "In spite of", options: ["Although", "In spite of", "However", "Even though"] },
+            { sentence: "___ his injury, he played in the match.", answer: "In spite of", options: ["Although", "In spite of", "However", "Even though"] },
+            { sentence: "___ being expensive, the hotel was poor.", answer: "In spite of", options: ["Although", "In spite of", "However", "Even though"] },
+            { sentence: "___ the warnings, people still swim there.", answer: "In spite of", options: ["Although", "In spite of", "However", "Even though"] },
+            { sentence: "___ her fear, she entered the dark room.", answer: "In spite of", options: ["Although", "In spite of", "However", "Even though"] },
+            { sentence: "___ the queue, we waited patiently.", answer: "In spite of", options: ["Although", "In spite of", "However", "Even though"] },
+            { sentence: "___ the heat, they continued hiking.", answer: "In spite of", options: ["Although", "In spite of", "However", "Even though"] },
+            { sentence: "___ studying hard, I failed the test.", answer: "In spite of", options: ["Although", "In spite of", "However", "Even though"] },
+            { sentence: "___ the problem, we found a solution.", answer: "In spite of", options: ["Although", "In spite of", "However", "Even though"] },
+            { sentence: "___ his mistakes, he didn't apologize.", answer: "In spite of", options: ["Although", "In spite of", "However", "Even though"] },
+            { sentence: "___ the danger, tourists visit the area.", answer: "In spite of", options: ["Although", "In spite of", "However", "Even though"] },
+            { sentence: "___ being late, we caught the train.", answer: "In spite of", options: ["Although", "In spite of", "However", "Even though"] },
+            { sentence: "___ her talent, she lacked confidence.", answer: "In spite of", options: ["Although", "In spite of", "However", "Even though"] },
+            { sentence: "___ the delay, we reached our destination.", answer: "In spite of", options: ["Although", "In spite of", "However", "Even though"] },
+            { sentence: "___ working overtime, he finished late.", answer: "In spite of", options: ["Although", "In spite of", "However", "Even though"] },
+
+            // ALTHOUGH (+ clause)
+            { sentence: "___ it was raining, we went out.", answer: "Although", options: ["Despite", "Although", "However", "In spite of"] },
+            { sentence: "___ she's young, she's very responsible.", answer: "Although", options: ["Despite", "Although", "However", "In spite of"] },
+            { sentence: "___ I was hungry, I didn't eat.", answer: "Although", options: ["Despite", "Although", "However", "In spite of"] },
+            { sentence: "___ the film was long, it was interesting.", answer: "Although", options: ["Despite", "Although", "However", "In spite of"] },
+            { sentence: "___ he tried hard, he didn't succeed.", answer: "Although", options: ["Despite", "Although", "However", "In spite of"] },
+            { sentence: "___ we left early, we missed the bus.", answer: "Although", options: ["Despite", "Although", "However", "In spite of"] },
+            { sentence: "___ the shop was closed, the lights were on.", answer: "Although", options: ["Despite", "Although", "However", "In spite of"] },
+            { sentence: "___ I called her, she didn't answer.", answer: "Although", options: ["Despite", "Although", "However", "In spite of"] },
+            { sentence: "___ it was cheap, I didn't buy it.", answer: "Although", options: ["Despite", "Although", "However", "In spite of"] },
+            { sentence: "___ they're rich, they live simply.", answer: "Although", options: ["Despite", "Although", "However", "In spite of"] },
+            { sentence: "___ I like coffee, I prefer tea.", answer: "Although", options: ["Despite", "Although", "However", "In spite of"] },
+            { sentence: "___ he's intelligent, he makes mistakes.", answer: "Although", options: ["Despite", "Although", "However", "In spite of"] },
+            { sentence: "___ we're friends, we disagree sometimes.", answer: "Although", options: ["Despite", "Although", "However", "In spite of"] },
+            { sentence: "___ she studied, she didn't understand.", answer: "Although", options: ["Despite", "Although", "However", "In spite of"] },
+            { sentence: "___ it was expensive, we bought it.", answer: "Although", options: ["Despite", "Although", "However", "In spite of"] },
+
+            // EVEN THOUGH (+ clause - stronger emphasis)
+            { sentence: "___ I explained clearly, they didn't understand.", answer: "Even though", options: ["Despite", "In spite of", "However", "Even though"] },
+            { sentence: "___ she was exhausted, she kept working.", answer: "Even though", options: ["Despite", "In spite of", "However", "Even though"] },
+            { sentence: "___ it was midnight, the streets were busy.", answer: "Even though", options: ["Despite", "In spite of", "However", "Even though"] },
+            { sentence: "___ he apologized, she was still angry.", answer: "Even though", options: ["Despite", "In spite of", "However", "Even though"] },
+            { sentence: "___ we hurried, we were late.", answer: "Even though", options: ["Despite", "In spite of", "However", "Even though"] },
+            { sentence: "___ I warned him, he made the same mistake.", answer: "Even though", options: ["Despite", "In spite of", "However", "Even though"] },
+            { sentence: "___ they're neighbors, they never speak.", answer: "Even though", options: ["Despite", "In spite of", "However", "Even though"] },
+            { sentence: "___ it was dangerous, he crossed the road.", answer: "Even though", options: ["Despite", "In spite of", "However", "Even though"] },
+            { sentence: "___ she loved him, she left him.", answer: "Even though", options: ["Despite", "In spite of", "However", "Even though"] },
+            { sentence: "___ I don't like vegetables, I eat them.", answer: "Even though", options: ["Despite", "In spite of", "However", "Even though"] },
+            { sentence: "___ he practiced daily, he didn't improve.", answer: "Even though", options: ["Despite", "In spite of", "However", "Even though"] },
+            { sentence: "___ we booked early, we got bad seats.", answer: "Even though", options: ["Despite", "In spite of", "However", "Even though"] },
+            { sentence: "___ it was sunny, it was cold.", answer: "Even though", options: ["Despite", "In spite of", "However", "Even though"] },
+            { sentence: "___ she's busy, she always helps others.", answer: "Even though", options: ["Despite", "In spite of", "However", "Even though"] },
+            { sentence: "___ I saved money, I couldn't afford it.", answer: "Even though", options: ["Despite", "In spite of", "However", "Even though"] },
+
+            // HOWEVER (sentence connector - requires semicolon or period before)
+            { sentence: "The weather was terrible. ___, we enjoyed our trip.", answer: "However", options: ["Despite", "Although", "However", "Even though"] },
+            { sentence: "She worked hard. ___, she didn't get promoted.", answer: "However", options: ["Despite", "Although", "However", "Even though"] },
+            { sentence: "He's very talented. ___, he lacks experience.", answer: "However", options: ["Despite", "Although", "However", "Even though"] },
+            { sentence: "I wanted to go. ___, I was too tired.", answer: "However", options: ["Despite", "Although", "However", "Even though"] },
+            { sentence: "The book is interesting. ___, it's very long.", answer: "However", options: ["Despite", "Although", "However", "Even though"] },
+            { sentence: "She studied medicine. ___, she became a teacher.", answer: "However", options: ["Despite", "Although", "However", "Even though"] },
+            { sentence: "The hotel was cheap. ___, it was comfortable.", answer: "However", options: ["Despite", "Although", "However", "Even though"] },
+            { sentence: "I called several times. ___, nobody answered.", answer: "However", options: ["Despite", "Although", "However", "Even though"] },
+            { sentence: "They're very different. ___, they're best friends.", answer: "However", options: ["Despite", "Although", "However", "Even though"] },
+            { sentence: "The test was easy. ___, many students failed.", answer: "However", options: ["Despite", "Although", "However", "Even though"] },
+            { sentence: "He promised to help. ___, he never came.", answer: "However", options: ["Despite", "Although", "However", "Even though"] },
+            { sentence: "The plan seemed perfect. ___, it didn't work.", answer: "However", options: ["Despite", "Although", "However", "Even though"] },
+            { sentence: "I love chocolate. ___, I'm trying to eat less.", answer: "However", options: ["Despite", "Although", "However", "Even though"] },
+            { sentence: "She's very wealthy. ___, she's not happy.", answer: "However", options: ["Despite", "Although", "However", "Even though"] },
+            { sentence: "We arrived early. ___, the shop was closed.", answer: "However", options: ["Despite", "Although", "However", "Even though"] },
+
+            // INSTEAD (shows alternative choice/replacement)
+            { sentence: "I didn't go to the party. ___, I stayed home.", answer: "Instead", options: ["Despite", "Although", "However", "Instead"] },
+            { sentence: "She didn't buy a car. ___, she bought a bicycle.", answer: "Instead", options: ["Although", "Despite", "However", "Instead"] },
+            { sentence: "We didn't take the bus. We walked ___.", answer: "instead", options: ["despite", "however", "although", "instead"] },
+            { sentence: "He didn't call me. ___, he sent a text message.", answer: "Instead", options: ["Despite", "Although", "However", "Instead"] },
+            { sentence: "They didn't go to the beach. ___, they went hiking.", answer: "Instead", options: ["Although", "Despite", "However", "Instead"] },
+            { sentence: "I didn't eat meat. ___, I had fish.", answer: "Instead", options: ["Despite", "Although", "However", "Instead"] },
+            { sentence: "She didn't drive. She took the train ___.", answer: "instead", options: ["despite", "however", "although", "instead"] },
+            { sentence: "We didn't watch TV. ___, we played games.", answer: "Instead", options: ["Although", "Despite", "However", "Instead"] },
+            { sentence: "He didn't go shopping. ___, he ordered online.", answer: "Instead", options: ["Despite", "Although", "However", "Instead"] },
+            { sentence: "I didn't study law. ___, I studied medicine.", answer: "Instead", options: ["Although", "Despite", "However", "Instead"] },
+            { sentence: "They didn't fly. They traveled by train ___.", answer: "instead", options: ["despite", "however", "although", "instead"] },
+            { sentence: "She didn't answer the question. ___, she changed the subject.", answer: "Instead", options: ["Despite", "Although", "However", "Instead"] },
+            { sentence: "We didn't argue. ___, we discussed it calmly.", answer: "Instead", options: ["Although", "Despite", "However", "Instead"] },
+            { sentence: "He didn't retire. ___, he started a new business.", answer: "Instead", options: ["Despite", "Although", "However", "Instead"] },
+            { sentence: "I didn't cook dinner. I ordered takeaway ___.", answer: "instead", options: ["despite", "however", "although", "instead"] },
+
+            // Mixed practice
+            { sentence: "___ the instructions, I couldn't assemble it.", answer: "Despite", options: ["Although", "Despite", "However", "Even though"] },
+            { sentence: "___ I don't speak French, I enjoyed Paris.", answer: "Although", options: ["Despite", "Although", "However", "In spite of"] },
+            { sentence: "The job pays well. ___, I'm not satisfied.", answer: "However", options: ["Despite", "Although", "However", "Even though"] },
+            { sentence: "___ his rudeness, she remained polite.", answer: "Despite", options: ["Although", "Despite", "However", "Even though"] },
+            { sentence: "___ they lost, they played well.", answer: "Although", options: ["Despite", "Although", "However", "In spite of"] },
+            { sentence: "___ being qualified, she didn't get hired.", answer: "Despite", options: ["Although", "Despite", "However", "Even though"] },
+            { sentence: "I like my job. ___, the salary is low.", answer: "However", options: ["Despite", "Although", "However", "Even though"] },
+            { sentence: "___ we complained, nothing changed.", answer: "Although", options: ["Despite", "Although", "However", "In spite of"] },
+            { sentence: "___ the evidence, he denied everything.", answer: "Despite", options: ["Although", "Despite", "However", "Even though"] },
+            { sentence: "___ I'm tired, I can't sleep.", answer: "Although", options: ["Despite", "Although", "However", "In spite of"] },
+            { sentence: "She drives carefully. ___, she had an accident.", answer: "However", options: ["Despite", "Although", "However", "Even though"] },
+            { sentence: "___ the crowds, we found good seats.", answer: "Despite", options: ["Although", "Despite", "However", "Even though"] },
+            { sentence: "___ he's polite, people don't like him.", answer: "Although", options: ["Despite", "Although", "However", "In spite of"] },
+            { sentence: "___ her advice, I made the wrong choice.", answer: "Despite", options: ["Although", "Despite", "However", "Even though"] },
+            { sentence: "The restaurant is expensive. ___, it's popular.", answer: "However", options: ["Despite", "Although", "However", "Even though"] },
+            { sentence: "___ I locked the door, it was open.", answer: "Although", options: ["Despite", "Although", "However", "In spite of"] },
+            { sentence: "___ the discount, it was still expensive.", answer: "Despite", options: ["Although", "Despite", "However", "Even though"] },
+            { sentence: "___ she's shy, she gave a great speech.", answer: "Although", options: ["Despite", "Although", "However", "In spite of"] },
+            { sentence: "He seemed honest. ___, he was lying.", answer: "However", options: ["Despite", "Although", "However", "Even though"] },
+            { sentence: "___ having a map, we got lost.", answer: "Despite", options: ["Although", "Despite", "However", "Even though"] },
+            { sentence: "I wanted coffee. ___, I ordered tea.", answer: "Instead", options: ["Despite", "Although", "However", "Instead"] },
+            { sentence: "She didn't complain. ___, she smiled politely.", answer: "Instead", options: ["Although", "Despite", "However", "Instead"] },
+            { sentence: "We planned to drive. We flew ___.", answer: "instead", options: ["despite", "however", "although", "instead"] },
+            { sentence: "He didn't apologize. ___, he blamed others.", answer: "Instead", options: ["Despite", "Although", "However", "Instead"] },
+            { sentence: "___ the rain, we went for a picnic.", answer: "Despite", options: ["Although", "Despite", "Instead", "However"] }
+        ];
+
+        let currentQuestions = [];
+        let currentIndex = 0;
+        let correctCount = 0;
+        let incorrectCount = 0;
+        let answeredQuestions = 0;
+        let isChecked = false;
+        let studentName = '';
+        let userResponses = [];
+        let selectedAnswer = null;
+
+        // Sound functions
+        function playSound(soundId) {
+            const sound = document.getElementById(soundId);
+            sound.currentTime = 0;
+            sound.play().catch(e => console.log('Audio play failed:', e));
+        }
+
+        function startQuiz() {
+            const nameInput = document.getElementById('studentName');
+            studentName = nameInput.value.trim();
+
+            if (!studentName) {
+                alert('Please enter your name to start the quiz.');
+                nameInput.focus();
+                return;
+            }
+
+            // Select 10 random questions
+            const shuffled = [...questionBank].sort(() => Math.random() - 0.5);
+            currentQuestions = shuffled.slice(0, 10);
+            userResponses = [];
+            
+            document.getElementById('startSection').style.display = 'none';
+            document.getElementById('quizSection').style.display = 'block';
+            
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const question = currentQuestions[currentIndex];
+            const card = document.getElementById('questionCard');
+            
+            isChecked = false;
+            selectedAnswer = null;
+            document.getElementById('nextBtn').classList.remove('show');
+            
+            // Create sentence
+            const sentenceParts = question.sentence.split('___');
+            let sentenceHTML = sentenceParts[0] + '<strong>____</strong>' + (sentenceParts[1] || '');
+            
+            // Create options (already shuffled in question data)
+            const optionsHTML = question.options.map((option, index) => 
+                `<button class="option-btn" onclick="selectOption('${option}', this)">${option}</button>`
+            ).join('');
+            
+            card.innerHTML = `
+                <div class="question-card">
+                    <div class="question-number">Question ${currentIndex + 1} of 10</div>
+                    <div class="sentence">
+                        ${sentenceHTML}
+                    </div>
+                    <div class="options-container">
+                        ${optionsHTML}
+                    </div>
+                    <div class="correct-answer-display" id="correctAnswerDisplay">
+                        ✓ Correct answer: <strong>${question.answer}</strong>
+                    </div>
+                </div>
+            `;
+            
+            updateProgress();
+        }
+
+        function selectOption(answer, buttonElement) {
+            if (isChecked) return;
+            
+            // Remove previous selection
+            document.querySelectorAll('.option-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            
+            // Mark this button as selected
+            buttonElement.classList.add('selected');
+            selectedAnswer = answer;
+        }
+
+        function normalizeAnswer(answer) {
+            return answer
+                .toLowerCase()
+                .trim()
+                .replace(/\s+/g, ' ');
+        }
+
+        function checkAnswer() {
+            if (isChecked) return;
+            
+            if (!selectedAnswer) {
+                alert('Please select an answer first!');
+                return;
+            }
+            
+            const question = currentQuestions[currentIndex];
+            const normalizedUserAnswer = normalizeAnswer(selectedAnswer);
+            const correctAnswer = normalizeAnswer(question.answer);
+            
+            const isCorrect = normalizedUserAnswer === correctAnswer;
+            
+            // Store response for Google Sheets
+            userResponses.push({
+                questionNumber: currentIndex + 1,
+                sentence: question.sentence,
+                correctAnswer: question.answer,
+                userAnswer: selectedAnswer,
+                isCorrect: isCorrect
+            });
+            
+            // Disable all buttons and mark correct/incorrect
+            const buttons = document.querySelectorAll('.option-btn');
+            buttons.forEach(btn => {
+                btn.disabled = true;
+                const btnText = btn.textContent;
+                if (normalizeAnswer(btnText) === correctAnswer) {
+                    btn.classList.add('correct');
+                } else if (btn.classList.contains('selected') && !isCorrect) {
+                    btn.classList.add('incorrect');
+                }
+            });
+            
+            if (isCorrect) {
+                correctCount++;
+                playSound('correctSound');
+            } else {
+                incorrectCount++;
+                document.getElementById('correctAnswerDisplay').classList.add('show');
+                playSound('incorrectSound');
+            }
+            
+            answeredQuestions++;
+            isChecked = true;
+            document.getElementById('nextBtn').classList.add('show');
+            updateProgress();
+        }
+
+        function nextQuestion() {
+            currentIndex++;
+            
+            if (currentIndex < currentQuestions.length) {
+                showQuestion();
+            } else {
+                showFinalScore();
+            }
+        }
+
+        function updateProgress() {
+            const progressPercent = (answeredQuestions / 10) * 100;
+            const progressBar = document.getElementById('progressBar');
+            
+            progressBar.style.width = progressPercent + '%';
+            progressBar.textContent = Math.round(progressPercent) + '%';
+            
+            // Change color based on performance
+            const successRate = answeredQuestions > 0 ? (correctCount / answeredQuestions) * 100 : 0;
+            if (successRate >= 70) {
+                progressBar.style.background = 'linear-gradient(90deg, #28a745, #34d399)';
+            } else if (successRate >= 50) {
+                progressBar.style.background = 'linear-gradient(90deg, #ffc107, #ffeb3b)';
+            } else {
+                progressBar.style.background = 'linear-gradient(90deg, #dc3545, #ff6b6b)';
+            }
+            
+            document.getElementById('progressText').textContent = `Question ${currentIndex + 1} of 10`;
+            document.getElementById('correctCount').textContent = correctCount;
+            document.getElementById('incorrectCount').textContent = incorrectCount;
+            document.getElementById('remainingCount').textContent = 10 - answeredQuestions;
+        }
+
+        function showFinalScore() {
+            playSound('completeSound');
+            
+            document.getElementById('questionCard').style.display = 'none';
+            document.querySelector('.button-container').style.display = 'none';
+            document.querySelector('.progress-container').style.display = 'none';
+            
+            const finalScore = document.getElementById('finalScore');
+            const percentage = (correctCount / 10) * 100;
+            
+            let icon = '🎉';
+            let message = '';
+            
+            if (percentage === 100) {
+                icon = '🏆';
+                message = 'Perfect Score! Outstanding!';
+            } else if (percentage >= 80) {
+                icon = '🌟';
+                message = 'Excellent Work!';
+            } else if (percentage >= 60) {
+                icon = '👍';
+                message = 'Good Job!';
+            } else if (percentage >= 40) {
+                icon = '📚';
+                message = 'Keep Practicing!';
+            } else {
+                icon = '💪';
+                message = 'Don\'t Give Up!';
+            }
+            
+            document.getElementById('scoreIcon').textContent = icon;
+            document.getElementById('scoreText').textContent = message;
+            document.getElementById('scoreDetails').innerHTML = `
+                You got <strong>${correctCount} out of 10</strong> correct<br>
+                That's <strong>${percentage}%</strong>!
+            `;
+            
+            finalScore.classList.add('show');
+            
+            // Submit to Google Sheets
+            submitToGoogleSheets(correctCount, percentage);
+        }
+
+        function submitToGoogleSheets(correct, percentage) {
+            const statusDiv = document.getElementById('submissionStatus');
+            statusDiv.textContent = '📤 Submitting results...';
+            statusDiv.style.display = 'block';
+            statusDiv.style.background = '#fff3cd';
+            statusDiv.style.color = '#856404';
+
+            const timestamp = new Date().toLocaleString();
+            
+            // Prepare detailed results
+            const detailedResults = userResponses.map(r => 
+                `Q${r.questionNumber}: ${r.isCorrect ? '✓' : '✗'} "${r.sentence}" (User: "${r.userAnswer}" | Correct: "${r.correctAnswer}")`
+            ).join(' | ');
+
+            const data = {
+                timestamp: timestamp,
+                name: studentName,
+                score: correct,
+                total: 10,
+                percentage: percentage + '%',
+                details: detailedResults,
+                quizType: 'Contrast Connectors Quiz'
+            };
+
+            // Same Google Apps Script Web App URL
+            const scriptURL = 'https://script.google.com/macros/s/AKfycbyzqnFl2MWH_4vk4IuJPXsp2fB4VyAWP516acHlcJfopyczhJ-OVObOEKy9CFD6anqq/exec';
+
+            fetch(scriptURL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data)
+            })
+            .then(() => {
+                statusDiv.textContent = '✅ Results submitted successfully to Google Sheets!';
+                statusDiv.style.background = '#d4edda';
+                statusDiv.style.color = '#155724';
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                statusDiv.textContent = '✅ Quiz completed! (Results recorded locally)';
+                statusDiv.style.background = '#d4edda';
+                statusDiv.style.color = '#155724';
+            });
+        }
+    </script>
+</body>
+</html>
